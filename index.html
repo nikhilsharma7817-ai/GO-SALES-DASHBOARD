@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>SalesPulse — Dashboard</title>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── Sidebar ──────────────────────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg width="16" height="16" fill="white" viewBox="0 0 24 24">
+          <rect x="3"  y="3"  width="7" height="7" rx="1.5" opacity=".7"/>
+          <rect x="14" y="3"  width="7" height="7" rx="1.5" opacity=".7"/>
+          <rect x="3"  y="14" width="7" height="7" rx="1.5" opacity=".7"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+      </div>
+      <span class="logo-name">GO SALES</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        Dashboard
+      </button>
+    </nav>
+
+    <!-- Quick stats in sidebar -->
+    <div class="sidebar-stats">
+      <div class="ss-label">Quick Stats</div>
+      <div class="ss-row">
+        <span class="ss-name">Revenue</span>
+        <span class="ss-val" id="sparkRevenue">—</span>
+      </div>
+      <div class="ss-row">
+        <span class="ss-name">Orders</span>
+        <span class="ss-val" id="sparkSales">—</span>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="avatar">A</div>
+        <div>
+          <div class="user-name">Admin</div>
+          <div class="user-role">Travel Sim</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ─────────────────────────────────────────────────────────────── -->
+  <main>
+
+    <!-- Header -->
+    <div class="header">
+      <div>
+        <h1>Sales Dashboard</h1>
+        <p id="lastUpdated" class="subtitle">Loading data…</p>
+      </div>
+      <div class="header-right">
+        <div class="date-wrap">
+          <label class="date-label" for="dateInput">Report Date</label>
+          <input type="date" id="dateInput" class="date-input"/>
+        </div>
+        <label class="auto-refresh-wrap" for="autoRefreshToggle">
+          <input type="checkbox" id="autoRefreshToggle"/>
+          <span>Auto-refresh</span>
+        </label>
+        <button id="btnExport" class="btn-secondary">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          Export CSV
+        </button>
+        <button id="btnRefresh" class="btn-primary">
+          <svg id="refreshIcon" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- Banner -->
+    <div id="infoBanner" class="info-banner" style="display:none"></div>
+
+    <!-- KPI Cards (5 cards) -->
+    <div class="kpi-grid">
+      <div class="kpi-card" data-color="accent">
+        <div class="kpi-top"><span class="kpi-label">Total Revenue</span>
+          <span class="kpi-icon">
+            <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiRevenue">—</div>
+        <div class="kpi-sub" id="kpiRevSub">loading…</div>
+      </div>
+
+      <div class="kpi-card" data-color="green">
+        <div class="kpi-top"><span class="kpi-label">Total Sales</span>
+          <span class="kpi-icon">
+            <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2
+                   M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiSales">—</div>
+        <div class="kpi-sub" id="kpiSalesSub">Loading
+          
+        </div>
+      </div>
+
+      <div class="kpi-card" data-color="amber">
+        <div class="kpi-top"><span class="kpi-label">Daily Revenue</span>
+          <span class="kpi-icon">
+            <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0
+                   0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0
+                   0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiAvg">—</div>
+        <div class="kpi-sub" id="kpiAvgSub">per trading day</div>
+      </div>
+
+      <div class="kpi-card" data-color="purple">
+        <div class="kpi-top"><span class="kpi-label">Avg Order Value</span>
+          <span class="kpi-icon">
+            <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiAov">—</div>
+        <div class="kpi-sub" id="kpiAovSub">avg order value</div>
+      </div>
+
+      <div class="kpi-card" data-color="red">
+        <div class="kpi-top"><span class="kpi-label">Peak Revenue Day</span>
+          <span class="kpi-icon">
+            <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiPeak">—</div>
+        <div class="kpi-sub" id="kpiPeakSub"></div>
+      </div>
+    </div>
+
+    <!-- Range filter + search bar -->
+    <div class="toolbar">
+      <div class="range-group">
+        <button class="range-btn active" data-range="all">All</button>
+        <button class="range-btn" data-range="30d">30D</button>
+        <button class="range-btn" data-range="14d">14D</button>
+        <button class="range-btn" data-range="7d">7D</button>
+      </div>
+      <div class="search-wrap">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+        </svg>
+        <input id="searchInput" class="search-input" type="text" placeholder="Search dates…"/>
+      </div>
+    </div>
+
+    <!-- Skeleton -->
+    <div class="charts-grid" id="skeletonCharts">
+      <div class="chart-card">
+        <div class="skel" style="width:140px;height:14px;margin-bottom:8px"></div>
+        <div class="skel" style="width:100px;height:10px;margin-bottom:20px"></div>
+        <div class="skel-bars">
+          <div class="skel sb" style="height:45%"></div><div class="skel sb" style="height:72%"></div>
+          <div class="skel sb" style="height:38%"></div><div class="skel sb" style="height:85%"></div>
+          <div class="skel sb" style="height:55%"></div><div class="skel sb" style="height:91%"></div>
+          <div class="skel sb" style="height:62%"></div><div class="skel sb" style="height:78%"></div>
+          <div class="skel sb" style="height:50%"></div><div class="skel sb" style="height:88%"></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="skel" style="width:140px;height:14px;margin-bottom:8px"></div>
+        <div class="skel" style="width:100px;height:10px;margin-bottom:20px"></div>
+        <div class="skel-bars">
+          <div class="skel sb" style="height:60%"></div><div class="skel sb" style="height:40%"></div>
+          <div class="skel sb" style="height:88%"></div><div class="skel sb" style="height:52%"></div>
+          <div class="skel sb" style="height:76%"></div><div class="skel sb" style="height:33%"></div>
+          <div class="skel sb" style="height:93%"></div><div class="skel sb" style="height:64%"></div>
+          <div class="skel sb" style="height:48%"></div><div class="skel sb" style="height:80%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 1: Revenue (area + rolling avg) | Sales (heatmap bar) -->
+    <div class="charts-grid" id="chartsGrid" style="display:none">
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <div class="chart-title">Revenue Trend</div>
+            <div class="chart-subtitle">Daily revenue with 7-day rolling average</div>
+          </div>
+          <div class="legend-row">
+            <span class="leg-dot" style="background:#C2790F"></span><span class="leg-txt">Revenue</span>
+            <span class="leg-dot" style="background:rgba(107,74,122,.85);border:1px dashed rgba(107,74,122,.85);background:none"></span>
+            <span class="leg-txt">7d avg</span>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="revenueCanvas"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <div class="chart-title">Daily Sales Volume</div>
+            <div class="chart-subtitle">Bar intensity reflects relative volume</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="salesCanvas"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Row 2: AOV | Combo dual-axis -->
+    <div class="charts-grid" id="extraCharts" style="display:none">
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <div class="chart-title">Average Order Value</div>
+            <div class="chart-subtitle">Revenue ÷ orders per day</div>
+          </div>
+          <div class="legend-row">
+            <span class="leg-dot" style="background:#B8860B"></span><span class="leg-txt">AOV</span>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="aovCanvas"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <div class="chart-title">Revenue vs Sales — Dual Axis</div>
+            <div class="chart-subtitle">Bars = sales (right axis) · Line = revenue (left)</div>
+          </div>
+          <div class="legend-row">
+            <span class="leg-dot" style="background:#C2790F"></span><span class="leg-txt">Rev</span>
+            <span class="leg-dot" style="background:rgba(76,122,82,.6)"></span><span class="leg-txt">Sales</span>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="comboCanvas"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Monthly chart -->
+    <div id="monthlySection" style="display:none">
+      <div class="section-label">Monthly Overview</div>
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <div class="chart-title">Monthly Sales Volume</div>
+            <div class="chart-subtitle">Total orders aggregated by month</div>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:240px"><canvas id="monthlyCanvas"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Debug -->
+    <div id="debugPanel" class="debug-panel" style="display:none"></div>
+
+    <!-- Daily table -->
+    <div class="table-card">
+      <div class="table-head">
+        <div class="table-title">Daily Breakdown</div>
+        <div class="table-count" id="tableCount">— records</div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="order_date" style="text-align:left">Date <span class="sort-arrow">↑</span></th>
+              <th data-sort="no_of_sales">Sales <span class="sort-arrow"></span></th>
+              <th data-sort="total_revenue">Revenue <span class="sort-arrow"></span></th>
+              <th data-sort="aov">AOV <span class="sort-arrow"></span></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody>
+          <tfoot id="tableFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- Monthly table -->
+    <div class="table-card" id="monthlyTable" style="display:none">
+      <div class="table-head">
+        <div class="table-title">Monthly Breakdown</div>
+        <div class="table-count" id="monthlyCount">— months</div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th style="text-align:left">Month</th>
+            <th>Total Sales</th>
+          </tr></thead>
+          <tbody id="monthlyBody"></tbody>
+          <tfoot id="monthlyFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
